@@ -1,5 +1,12 @@
 import express from "express";
-import { registrarUsuario, iniciarSesion, obtenerPerfil, confirmarCuenta } from "../controllers/authController.js";
+import {
+    registrarUsuario,
+    iniciarSesion,
+    obtenerPerfil,
+    confirmarCuenta,
+    solicitarRestablecimiento,
+    restablecerPassword
+} from "../controllers/authController.js";
 import verificarToken from "../middleware/authMiddleware.js";
 import autorizarRoles from "../middleware/roleMiddleware.js";
 
@@ -17,5 +24,7 @@ router.get("/admin", verificarToken, autorizarRoles("administrador"),
         });
 
 router.post("/confirm/:token", confirmarCuenta);
+router.post("/forgot-password", solicitarRestablecimiento);
+router.post("/reset-password/:token", restablecerPassword);
 
 export default router;

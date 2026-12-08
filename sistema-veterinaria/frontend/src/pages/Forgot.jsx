@@ -1,8 +1,32 @@
-import {Link} from 'react-router'
+import { useState } from "react";
+import { Link } from "react-router";
+import { solicitarRestablecimiento } from "../services/authService.js";
 
 
 export const Forgot = () => {
+    const [correo, setCorreo] = useState("");
+    const [mensaje, setMensaje] = useState("");
+    const [error, setError] = useState("");
+    const [cargando, setCargando] = useState(false);
 
+    const manejarEnvio = async (e) => {
+        e.preventDefault();
+        setMensaje("");
+        setError("");
+        setCargando(true);
+
+        try {
+            const respuesta = await solicitarRestablecimiento(correo);
+            setMensaje(respuesta.mensaje);
+        } catch (solicitudError) {
+            setError(
+                solicitudError.response?.data?.mensaje ||
+                "No se pudo procesar la solicitud. Intenta nuevamente."
+            );
+        } finally {
+            setCargando(false);
+        }
+    };
 
     return (
 
@@ -17,19 +41,32 @@ export const Forgot = () => {
 
 
                     {/* Formulario */}
-                    <form >
+                    <form onSubmit={manejarEnvio}>
 
                         {/* Campo correo electrónico */}
                         <div className="mb-1">
                             <label className="mb-2 block text-sm font-semibold">Correo electrónico</label>
-                            <input type="email" placeholder="Ingresa un correo electrónico válido" className="block w-full rounded-md border border-gray-300 py-1 px-1.5 text-gray-500"
+                            <input
+                                type="email"
+                                value={correo}
+                                onChange={(e) => setCorreo(e.target.value)}
+                                required
+                                placeholder="Ingresa un correo electrónico válido"
+                                className="block w-full rounded-md border border-gray-300 py-1 px-1.5 text-gray-500"
                             />
                         </div>
 
+                        {mensaje && <p role="status" className="my-3 text-sm text-green-700">{mensaje}</p>}
+                        {error && <p role="alert" className="my-3 text-sm text-red-600">{error}</p>}
 
                         {/* Botón Forgot password */}
                         <div className="mb-3">
-                            <button className="bg-gray-600 text-slate-300 border py-2 w-full rounded-xl mt-5 hover:scale-105 duration-300 hover:bg-gray-900 hover:text-white">Enviar correo 
+                            <button
+                                type="submit"
+                                disabled={cargando}
+                                className="bg-gray-600 text-slate-300 border py-2 w-full rounded-xl mt-5 hover:scale-105 duration-300 hover:bg-gray-900 hover:text-white disabled:opacity-50"
+                            >
+                                {cargando ? "Enviando..." : "Enviar correo"}
                             </button>
                         </div>
 

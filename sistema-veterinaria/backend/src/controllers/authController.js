@@ -1,7 +1,8 @@
 import Usuario from "../models/Usuario.js";
 import generarToken from "../utils/generarToken.js";
 import crypto from "node:crypto";
-import enviarCorreo from "../utils/enviarCorreo.js";
+import hashearPassword from "../utils/hashearPassword.js";
+import enviarCorreo, { enviarCorreoRestablecimiento } from "../utils/enviarCorreo.js";
 
 const registrarUsuario = async (req, res) => {
   try {
@@ -268,9 +269,142 @@ const confirmarCuenta = async (req, res) => {
   }
 };
 
+const solicitarRestablecimiento = async (req, res) => {
+  try {
+    const { correo } = req.body;
+
+    if (
+      typeof correo !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())
+    ) {
+      return res.status(400).json({
+        mensaje: "Ingresa un correo electrónico válido"
+      });
+    }
+
+    const respuesta = {
+      mensaje: "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña."
+    };
+    const usuario = await Usuario.findOne({
+      correo: correo.trim().toLowerCase()
+    });
+
+    if (!usuario) {
+      return res.status(200).json(respuesta);
+    }
+
+    if (!process.env.FRONTEND_URL) {
+      console.error("FRONTEND_URL no está configurada");
+      return res.status(503).json({
+        mensaje: "No se pudo procesar la solicitud. Intenta más tarde."
+      });
+    }
+
+    const token = crypto.randomBytes(32).toString("hex");
+    usuario.tokenRestablecimiento = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+    usuario.tokenRestablecimientoExpira = new Date(Date.now() + 30 * 60 * 1000);
+    await usuario.save();
+
+    const enlace = `${process.env.FRONTEND_URL.replace(/\/$/, "")}/reset/${token}`;
+
+    try {
+      await enviarCorreoRestablecimiento(usuario.correo, enlace);
+    } catch (errorCorreo) {
+      await Usuario.findByIdAndUpdate(usuario._id, {
+        $unset: {
+          tokenRestablecimiento: "",
+          tokenRestablecimientoExpira: ""
+        }
+      });
+      console.error("Error al enviar correo de restablecimiento:", errorCorreo);
+      return res.status(503).json({
+        mensaje: "No se pudo enviar el correo. Intenta más tarde."
+      });
+    }
+
+    return res.status(200).json(respuesta);
+  } catch (error) {
+    console.error("Error al solicitar restablecimiento:", error);
+    return res.status(500).json({
+      mensaje: "Error al procesar la solicitud"
+    });
+  }
+};
+
+const restablecerPassword = async (req, res) => {
+  try {
+    const { token } = req.params;
+    const { password } = req.body;
+
+    if (!/^[a-f0-9]{64}$/.test(token || "")) {
+      return res.status(400).json({
+        mensaje: "El enlace para restablecer la contraseña es inválido o expiró"
+      });
+    }
+
+    if (typeof password !== "string" || password.length < 8) {
+      return res.status(400).json({
+        mensaje: "La contraseña debe tener al menos 8 caracteres"
+      });
+    }
+
+    const tokenRestablecimiento = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+    const filtro = {
+      tokenRestablecimiento,
+      tokenRestablecimientoExpira: { $gt: new Date() }
+    };
+
+    const usuario = await Usuario.findOne(filtro).select(
+      "+tokenRestablecimiento +tokenRestablecimientoExpira"
+    );
+
+    if (!usuario) {
+      return res.status(400).json({
+        mensaje: "El enlace para restablecer la contraseña es inválido o expiró"
+      });
+    }
+
+    const passwordHasheado = await hashearPassword(password);
+    const actualizado = await Usuario.findOneAndUpdate(
+      filtro,
+      {
+        $set: { password: passwordHasheado },
+        $unset: {
+          tokenRestablecimiento: "",
+          tokenRestablecimientoExpira: ""
+        }
+      },
+      { runValidators: true }
+    );
+
+    if (!actualizado) {
+      return res.status(400).json({
+        mensaje: "El enlace para restablecer la contraseña es inválido o expiró"
+      });
+    }
+
+    return res.status(200).json({
+      mensaje: "Contraseña restablecida correctamente. Ya puedes iniciar sesión."
+    });
+  } catch (error) {
+    console.error("Error al restablecer contraseña:", error);
+    return res.status(500).json({
+      mensaje: "Error al restablecer la contraseña"
+    });
+  }
+};
+
 export {
   registrarUsuario,
   iniciarSesion,
   obtenerPerfil,
-  confirmarCuenta
+  confirmarCuenta,
+  solicitarRestablecimiento,
+  restablecerPassword
 };

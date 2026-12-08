@@ -17,4 +17,19 @@ Si no solicitaste esta cuenta, ignora este mensaje.`
   });
 };
 
+export const enviarCorreoRestablecimiento = async (destinatario, enlace) => {
+  await transporter.sendMail({
+    from: `"SmartVET" <${process.env.EMAIL_USER}>`,
+    to: destinatario,
+    subject: "Restablece tu contraseña de SmartVET",
+    text: `Recibimos una solicitud para restablecer tu contraseña.
+
+Para crear una nueva contraseña, abre el siguiente enlace:
+
+${enlace}
+
+El enlace vence en 30 minutos. Si no solicitaste este cambio, ignora este mensaje.`
+  });
+};
+
 export default enviarCorreo;

@@ -1,5 +1,6 @@
 import mongoose from "mongoose"; 
-import bcrypt from "bcrypt"; 
+import bcrypt from "bcrypt";
+import hashearPassword from "../utils/hashearPassword.js";
 
 const usuarioSchema = new mongoose.Schema(  
   {
@@ -64,6 +65,14 @@ const usuarioSchema = new mongoose.Schema(
     tokenConfirmacionExpira: {
       type: Date,
       select: false
+    },
+    tokenRestablecimiento: {
+      type: String,
+      select: false
+    },
+    tokenRestablecimientoExpira: {
+      type: Date,
+      select: false
     }
   },
   {
@@ -76,12 +85,12 @@ usuarioSchema.pre("save", async function () {
   if (!this.isModified("password")) {
     return;
   }
-  this.password = await bcrypt.hash(this.password, 12);
+  this.password = await hashearPassword(this.password);
 
 });
 
 usuarioSchema.methods.compararPassword = async function (password) {
-  return await bcrypt.compare(password, this.password);
+  return bcrypt.compare(password, this.password);
 };
 
 const Usuario = mongoose.model("Usuario", usuarioSchema);

@@ -1,10 +1,18 @@
-import { Link, Outlet, useLocation } from 'react-router'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 
+import useAuth from '../hooks/useAuth'
 
 const Dashboard = () => {
     const location = useLocation()
     const urlActual = location.pathname
 
+    const { usuario, logout } = useAuth()
+    const navigate = useNavigate()
+
+    const manejarSalida = () => {
+        logout()
+        navigate('/login', {replace : true})
+    }
 
     return (
     
@@ -22,11 +30,11 @@ const Dashboard = () => {
 
                 {/* Nombre de usuario */}
                 <p className='text-slate-400 text-center my-4 text-sm'> <span className='bg-green-600 w-3 h-3 
-                    inline-block rounded-full'></span> Bienvenido - </p>
+                    inline-block rounded-full'></span> Bienvenido - {usuario?.nombre} {usuario?.apellido}</p>
                 
 
                 {/* Rol de usuario */}
-                <p className='text-slate-400 text-center my-4 text-sm'> Rol - </p>
+                <p className='text-slate-400 text-center my-4 text-sm'> Rol - {usuario?.rol}</p>
                 
                 
                 <hr className="mt-5 border-slate-500" />
@@ -81,7 +89,7 @@ const Dashboard = () => {
                 
                     {/* Nombre de usuario */}
                     <div className='text-md font-semibold text-slate-100'>
-                        Usuario - 
+                        Usuario - {usuario?.nombre} {usuario?.apellido}
                     </div>
                 
                 
@@ -92,8 +100,13 @@ const Dashboard = () => {
 
                     {/* Botón salir */}
                     <div>
-                        <Link to='/' className=" text-white mr-3 text-md block hover:bg-red-900 text-center
-                        bg-red-800 px-4 py-1 rounded-lg">Salir</Link>
+                        <button
+                        type= "button" 
+                        onClick= {manejarSalida}
+                        className="text-white mr-3 text-md block hover:bg-red-900 text-center
+                        bg-red-800 px-4 py-1 rounded-lg">
+                            Salir
+                        </button>
                     </div>
                 
                 </div>

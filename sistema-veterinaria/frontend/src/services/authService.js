@@ -11,12 +11,8 @@ export const iniciarSesion = async (credenciales) => {
     return respuesta.data;
 };
 
-export const obtenerPerfil = async (token) => {
-    const respuesta = await api.get("/auth/perfil", {
-        headers: {
-            authorization: `Bearer ${token}`
-        }
-    });
+export const obtenerPerfil = async () => {
+    const respuesta = await api.get("/auth/perfil");
 
     return respuesta.data;
 };
@@ -26,5 +22,15 @@ export const confirmarCuenta = async (token) => {
   const respuesta = await api.post(`/auth/confirm/${token}`);
 
   return respuesta.data;
+};
+
+export const solicitarRestablecimiento = async (correo) => {
+    const respuesta = await api.post("/auth/forgot-password", { correo });
+    return respuesta.data;
+};
+
+export const restablecerPassword = async (token, password) => {
+    const respuesta = await api.post(`/auth/reset-password/${token}`, { password });
+    return respuesta.data;
 };
 
