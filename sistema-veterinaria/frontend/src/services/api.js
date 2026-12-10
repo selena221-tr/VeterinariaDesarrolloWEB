@@ -6,6 +6,7 @@ const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL //Crear una instancia 
 });
 
+//Regitrar el interceptor de solicitudes para inspeccionar o modificar las solicitudes http antes de enviarlas al backend  
 api.interceptors.request.use(  //registra una funcion que se ejecuta antes de mandar una peticio
     (config)=>{ //objeto con los detalles de la petición en curso
         const token= useAuthStore.getState().token; //Recuperar el token desde zustand
@@ -30,5 +31,25 @@ api.interceptors.request.use(  //registra una funcion que se ejecuta antes de ma
         return Promise.reject(error);
     }
 );
+
+
+api.interceptors.response.use(
+    (respuesta) =>{
+        return respuesta; 
+    },
+
+    (error)=>{
+        const tokenActual = useAuthStore.gestState().token; 
+
+        const autorizacion= 
+            error.config?.headers?.Authorization;
+
+        if (
+            error.response?.status === 401 && tokenActual && autorizacion === `Bearer ${tokenActual}`){
+                useAuthStore.getState().cerrarSesion();
+            }
+        return Promise.reject(error)
+    }
+)
 
 export default api;

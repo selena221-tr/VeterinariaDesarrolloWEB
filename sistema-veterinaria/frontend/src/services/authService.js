@@ -1,3 +1,4 @@
+// Consume los endpoints 
 import api from "./api.js"
 
 export const registrarUsuario = async (datos) => {
@@ -11,6 +12,7 @@ export const iniciarSesion = async (credenciales) => {
     return respuesta.data;
 };
 
+//ya no recibe el token como parametro
 export const obtenerPerfil = async () => {
     const respuesta = await api.get("/auth/perfil");
 
@@ -19,6 +21,7 @@ export const obtenerPerfil = async () => {
 
 // Mediante una función async le mandamos el token y el token viene por esta ruta, y guardar la costante en la variable respuesta y guarda el token en si
 export const confirmarCuenta = async (token) => {
+    //el interceptor agrega el JWT
   const respuesta = await api.post(`/auth/confirm/${token}`);
 
   return respuesta.data;
