@@ -2,12 +2,37 @@
 import CardPassword from '../components/profile/CardPassword'
 import { CardProfile } from '../components/profile/CardProfile'
 import FormProfile from '../components/profile/FormProfile'
+import { useEffect, useState } from 'react'
+import { obtenerPerfil } from "../services/authService"
 
 
 const Profile = () => {
+    const [perfil, setPerfil] = useState(null);
+
+
 
     const fecha = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-    
+
+    useEffect(() => {
+        const cargarPerfil = async () => {
+            try {
+                const datos = await obtenerPerfil();
+                setPerfil(datos.usuario);
+                console.log("Perfil obtenido: ", datos.usuario)
+            } catch (error) {
+                console.error(
+                    "Error al obtener al perfil: ",
+                    error.response?.status,
+                    error.response?.data?.mensaje || error.menssaje
+
+                )
+            }
+        }
+        cargarPerfil();
+    }, []);
+
+
+
     return (
         <>
 
@@ -21,28 +46,31 @@ const Profile = () => {
                         <h1 className="text-2xl font-bold text-white">Información de la cuenta</h1>
                         <p className="mt-0.5 text-md text-[#9EC5D0]">Este módulo te permite gestionar el perfil del usuario</p>
                     </div>
-                        <p className="mt-0.5 text-md text-[#9EC5D0]">{fecha}</p>
+                    <p className="mt-0.5 text-md text-[#9EC5D0]">{fecha}</p>
                 </div>
             </div>
 
 
 
 
-                <div className='flex justify-around gap-x-8 flex-wrap gap-y-8 md:flex-nowrap my-4'>
+            <div className='flex justify-around gap-x-8 flex-wrap gap-y-8 md:flex-nowrap my-4'>
 
-                
+
                 {/* Fomrulario perfil */}
                 <div className='w-full md:w-1/2'>
-                    <FormProfile />
+                    {perfil && <FormProfile perfil={perfil} />}
+                    {/*Reenderizado condicional, solo cuando existan los datos de perfil, mostrar, si es nulo no se reenderiza */}
+                    {/* verfica que exista, perfil es una props wue recibira el componente hijo (FormProfile) */}
                 </div>
 
 
                 <div className='w-full md:w-1/2'>
 
-                {/* Card para mostrar el perfil y formulario para cambiar la contraseña */}
-                    <CardProfile />
+                    {/* Card para mostrar el perfil y formulario para cambiar la contraseña */}
+                    {perfil && <CardProfile perfil={perfil} />}
+                    
                     <CardPassword />
-                
+
                 </div>
             </div>
         </>
