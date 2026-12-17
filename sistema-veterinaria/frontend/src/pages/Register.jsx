@@ -249,7 +249,7 @@ export const Register = () => {
             </div>
 
             {/* Imagen */}
-            <div className="w-full sm:w-1/2 h-1/3 sm:h-screen bg-[url('/public/images/dogregister.jpg')] bg-no-repeat bg-cover bg-center sm:block hidden">
+            <div className="w-full sm:w-1/2 h-1/3 sm:h-screen bg-[url('/images/dogregister.jpg')] bg-no-repeat bg-cover bg-center sm:block hidden">
             </div>
 
         </div>

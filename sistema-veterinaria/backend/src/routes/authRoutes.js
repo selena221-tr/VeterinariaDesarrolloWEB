@@ -108,6 +108,23 @@ router.post("/register", registrarUsuario);
  */
 router.post("/login", iniciarSesion);
 
+
+/**
+ * @swagger
+ * /api/auth/perfil:
+ *   get:
+ *     summary: Obtener perfil del usuario autenticado
+ *     tags: [usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Perfil obtenido correctamente
+ *       401:
+ *         description: Token no proporcionado o inválido
+ */
+router.get("/perfil", verificarToken, obtenerPerfil);
+
 router.get("/perfil", verificarToken, obtenerPerfil);
 router.get("/admin", verificarToken, autorizarRoles("administrador"),
         (req, res) => {

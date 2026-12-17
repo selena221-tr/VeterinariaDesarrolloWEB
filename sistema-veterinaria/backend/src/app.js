@@ -1,34 +1,37 @@
 import express from "express";
 import cors from "cors";
+import fs from "node:fs";
+import swaggerUi from "swagger-ui-express";
+import swaggerJsdocSpec from "./config/swagger.js"; // Viene de tus comentarios YAML
 import authRoutes from "./routes/authRoutes.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
-import swaggerUi from "swagger-ui-express";
-import swaggerSpec from "./config/swagger.js";
 
+// Cargar el archivo swagger.json en ES Modules
+const swaggerJsonSpec = JSON.parse(
+    fs.readFileSync(new URL("./docs/swagger.json", import.meta.url), "utf-8")
+);
 
 const app = express();
 
-//Permite solicitudes desde el frontend
 app.use(cors({
     origin: "http://localhost:5173"
 }));
 
-//Permite recibir datos en formato JSON.
 app.use(express.json());
 
-//Ruta de prueba
 app.get("/", (req, res) => {
     res.json({
         mensaje: "API SmartVET funcionando correctamente por Haziel Moncayo"
     });
 });
 
-//Muestra la integración de swagger 
-app.use(
-    "/api-docs",
-    swaggerUi.serve,
-    swaggerUi.setup(swaggerSpec)
-)
+// Ruta 1: Documentación de clase (JSDoc + YAML)
+app.use("/api-docs", swaggerUi.serve);
+app.get("/api-docs", swaggerUi.setup(swaggerJsdocSpec));
+
+// Ruta 2: Documentación desde archivo swagger.json
+app.use("/api-docs-json", swaggerUi.serve);
+app.get("/api-docs-json", swaggerUi.setup(swaggerJsonSpec));
 
 app.use("/api/auth", authRoutes);
 

@@ -87,7 +87,7 @@ export const Forgot = () => {
             </div>
 
             {/* Imagen */}
-            <div className="w-full sm:w-1/2 h-1/3 sm:h-screen bg-[url('/public/images/catforgot.jpg')] 
+            <div className="w-full sm:w-1/2 h-1/3 sm:h-screen bg-[url('/images/catforgot.jpg')] 
                 bg-no-repeat bg-cover bg-center sm:block hidden">
             </div>
 

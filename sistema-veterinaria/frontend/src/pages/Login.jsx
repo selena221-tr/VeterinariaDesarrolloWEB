@@ -59,7 +59,7 @@ const Login = () => {
         <div className="flex flex-col sm:flex-row h-screen">
 
             {/* Imagen */}
-            <div className="hidden sm:block sm:w-1/2 bg-[url('/public/images/doglogin.jpg')] bg-cover bg-center"></div>
+            <div className="hidden sm:block sm:w-1/2 bg-[url('/images/doglogin.jpg')] bg-cover bg-center"></div>
 
             <div className="w-full sm:w-1/2 flex justify-center items-center bg-white">
 
