@@ -5,7 +5,8 @@ import {
     obtenerPerfil,
     confirmarCuenta,
     solicitarRestablecimiento,
-    restablecerPassword
+    restablecerPassword,
+    actualizarPerfil
 } from "../controllers/authController.js";
 import verificarToken from "../middleware/authMiddleware.js";
 import autorizarRoles from "../middleware/roleMiddleware.js";
@@ -123,9 +124,11 @@ router.post("/login", iniciarSesion);
  *       401:
  *         description: Token no proporcionado o inválido
  */
-router.get("/perfil", verificarToken, obtenerPerfil);
 
 router.get("/perfil", verificarToken, obtenerPerfil);
+
+router.patch("/perfil", verificarToken, actualizarPerfil )
+
 router.get("/admin", verificarToken, autorizarRoles("administrador"),
         (req, res) => {
             res.json({
@@ -156,6 +159,8 @@ router.get("/admin", verificarToken, autorizarRoles("administrador"),
  *       500:
  *         description: Error interno del servidor
  */
+
+router.get("/perfil", verificarToken, obtenerPerfil)
 
 router.post("/confirm/:token", confirmarCuenta);
 router.post("/forgot-password", solicitarRestablecimiento);

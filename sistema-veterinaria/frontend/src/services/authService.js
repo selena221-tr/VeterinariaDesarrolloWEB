@@ -37,3 +37,8 @@ export const restablecerPassword = async (token, password) => {
     return respuesta.data;
 };
 
+export const actualizarPerfil = async(datos)=>{
+    const respuesta = await api.patch("/auth/perfil", datos); 
+    return respuesta.data;
+}
+

@@ -4,11 +4,15 @@ import { CardProfile } from '../components/profile/CardProfile'
 import FormProfile from '../components/profile/FormProfile'
 import { useEffect, useState } from 'react'
 import { obtenerPerfil } from "../services/authService"
+import useAuthStore from '../store/authStore'
 
 
 const Profile = () => {
     const [perfil, setPerfil] = useState(null);
 
+    const actualizarUsuario = useAuthStore(
+        state => state.actualizarUsuario
+    )
 
 
     const fecha = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
@@ -31,7 +35,10 @@ const Profile = () => {
         cargarPerfil();
     }, []);
 
-
+    const sincronizarPerfil = (usuarioActualizdo) => {
+        setPerfil(usuarioActualizdo);
+        actualizarUsuario(usuarioActualizdo);
+    }
 
     return (
         <>
@@ -58,7 +65,12 @@ const Profile = () => {
 
                 {/* Fomrulario perfil */}
                 <div className='w-full md:w-1/2'>
-                    {perfil && <FormProfile perfil={perfil} />}
+                    {perfil && (
+                        <FormProfile
+                            perfil={perfil}
+                            onActualizarPerfil={sincronizarPerfil}
+                        />
+                    )}
                     {/*Reenderizado condicional, solo cuando existan los datos de perfil, mostrar, si es nulo no se reenderiza */}
                     {/* verfica que exista, perfil es una props wue recibira el componente hijo (FormProfile) */}
                 </div>
@@ -68,7 +80,7 @@ const Profile = () => {
 
                     {/* Card para mostrar el perfil y formulario para cambiar la contraseña */}
                     {perfil && <CardProfile perfil={perfil} />}
-                    
+
                     <CardPassword />
 
                 </div>
