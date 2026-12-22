@@ -13,7 +13,7 @@ const FormularioPerfil = ({ perfil, onActualizarPerfil }) => {
 
     const [mensaje, setMensaje] = useState("");
     const [error, setError] = useState("");
-    const [cargando, setCargando] = useState("false");
+    const [cargando, setCargando] = useState(false);
 
 
     {/*e por event que se da cunando ocurre un cambio */ }
@@ -25,13 +25,21 @@ const FormularioPerfil = ({ perfil, onActualizarPerfil }) => {
     }
 
     //gestionar envio del formulario
-    const manejarEnvío = (e) => {
-        e.preventDefault();
-        setMensaje("");
-        setError("");
-        setCargando(true)
-        console.log("Datos modificados ", formulario)
+    const manejarEnvío = async (e) => {
+    e.preventDefault();
+    setMensaje("");
+    setError("");
+    setCargando(true);
+    try {
+        const datos = await actualizarPerfil(formulario);
+        onActualizarPerfil(datos.usuario ?? datos);
+        setMensaje(datos.mensaje || "Perfil actualizado");
+    } catch (err) {
+        setError(err.response?.data?.mensaje || err.message || "Error al actualizar");
+    } finally {
+        setCargando(false);
     }
+};
 
 
 
@@ -54,7 +62,7 @@ const FormularioPerfil = ({ perfil, onActualizarPerfil }) => {
 
 
             <form onSubmit={manejarEnvío}>
-                <fieldset disable={cargando}>
+                <fieldset disabled={cargando}>
                     <div>
                         <label className="mb-2 block text-sm font-semibold">Nombre</label>
                         <input type="text"

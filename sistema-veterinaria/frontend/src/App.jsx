@@ -4,6 +4,11 @@ import { Home } from './pages/Home'
 import Login from './pages/Login'
 import { Register } from './pages/Register'
 import { Forgot } from './pages/Forgot'
+
+import RoleRoute from './routes/RoleRoute'
+import { Forbidden } from './pages/Forbidden'
+import Admin from './pages/Admin'
+
 import { Confirm } from './pages/Confirm'
 import { NotFound } from './pages/NotFound'
 import Dashboard from './layout/Dashboard'
@@ -20,36 +25,43 @@ import ProtectedRoute from './routes/protectedRoute'
 
 
 function App() {
-  return (
-    <>
-      <BrowserRouter>
-        <Routes>
+    return (
+        <>
+            <BrowserRouter>
+                <Routes>
 
-          <Route index element={<Home />} />
-          <Route path='login' element={<Login />} />
-          <Route path='register' element={<Register />} />
-          <Route path='forgot' element={<Forgot />} />
-          <Route path='confirm/:token' element={<Confirm />} />
-          <Route path='reset/:token' element={<Reset />} />
-          <Route path='*' element={<NotFound />} />
+                    <Route index element={<Home />} />
+                    <Route path='login' element={<Login />} />
+                    <Route path='register' element={<Register />} />
+                    <Route path='forgot' element={<Forgot />} />
 
-          <Route element={<ProtectedRoute />}>
-            <Route path='/dashboard' element={<Dashboard />}>
-              <Route index element={<Panel />} />
-              <Route path='profile' element={<Profile />} />
-              <Route path='list' element={<List />} />
-              <Route path='details/:id' element={<Details />} />
-              <Route path='create' element={<Create />} />
-              <Route path='update/:id' element={<Update />} />
-              <Route path='chat' element={<Chat />} />
-            </Route>
-          </Route>
+                    <Route path='forbidden' element={<Forbidden />} />
 
+                    <Route path='confirm/:token' element={<Confirm />} />
+                    <Route path='reset/:token' element={<Reset />} />
+                    <Route path='*' element={<NotFound />} />
 
-        </Routes>
-      </BrowserRouter>
-    </>
-  )
+                    <Route element={<ProtectedRoute />}>
+                        <Route path='/dashboard' element={<Dashboard />}>
+                            <Route index element={<Panel />} />
+                            <Route path='profile' element={<Profile />} />
+                            <Route path='list' element={<List />} />
+                            <Route path='details/:id' element={<Details />} />
+                            <Route path='create' element={<Create />} />
+                            <Route path='update/:id' element={<Update />} />
+                            <Route path='chat' element={<Chat />} />
+                            {/*Rutas exclusivas para administrado*/}
+                            <Route element={<RoleRoute rolesPermitidos={["administrador"]}/>}>
+                                <Route path='admin' element={<Admin/>}/>
+                            </Route>
+
+                        </Route>
+                    </Route>
+
+                </Routes>
+            </BrowserRouter>
+        </>
+    )
 }
 
 export default App

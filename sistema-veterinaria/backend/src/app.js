@@ -2,9 +2,10 @@ import express from "express";
 import cors from "cors";
 import fs from "node:fs";
 import swaggerUi from "swagger-ui-express";
-import swaggerJsdocSpec from "./config/swagger.js"; // Viene de tus comentarios YAML
+import swaggerJsdocSpec from "./config/swagger.js";
 import authRoutes from "./routes/authRoutes.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
+import usuarioRoutes from "./routes/usuarioRoutes.js"
 
 // Cargar el archivo swagger.json en ES Modules
 const swaggerJsonSpec = JSON.parse(
@@ -21,7 +22,7 @@ app.use(express.json());
 
 app.get("/", (req, res) => {
     res.json({
-        mensaje: "API SmartVET funcionando correctamente por Haziel Moncayo"
+        mensaje: "API SmartVET funcionando correctamente por Selena Torres"
     });
 });
 
@@ -34,6 +35,9 @@ app.use("/api-docs-json", swaggerUi.serve);
 app.get("/api-docs-json", swaggerUi.setup(swaggerJsonSpec));
 
 app.use("/api/auth", authRoutes);
+
+
+app.use("/api/usuarios", usuarioRoutes)
 
 app.use((req, res) => {
     res.status(404).json({

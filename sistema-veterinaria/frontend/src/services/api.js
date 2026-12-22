@@ -39,7 +39,7 @@ api.interceptors.response.use(
     },
 
     (error)=>{
-        const tokenActual = useAuthStore.gestState().token; 
+        const tokenActual = useAuthStore.getState().token; 
 
         const autorizacion= 
             error.config?.headers?.Authorization;
